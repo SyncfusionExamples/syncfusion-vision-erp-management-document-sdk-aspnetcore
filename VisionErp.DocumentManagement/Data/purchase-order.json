@@ -1,0 +1,13 @@
+{
+  "poNumber": "PO-1001",
+  "orderDate": "2026-12-16",
+  "currency": "USD",
+  "customer": {
+    "name": "ABC Technologies",
+    "contact": "procurement@abctech.example",
+    "address": "100 Innovation Drive, Austin, TX 78701"
+  },
+  "items": [
+    { "product": "Laptop", "quantity": 5, "unitPrice": 800 }
+  ]
+}

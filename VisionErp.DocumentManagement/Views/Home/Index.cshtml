@@ -1,0 +1,111 @@
+@model PurchaseOrder
+@using System.Globalization
+@{
+    ViewData["Title"] = "ERP Document Management";
+    var usd = CultureInfo.GetCultureInfo("en-US");
+    var first = Model.Items.First();
+}
+@Html.AntiForgeryToken()
+
+<h1 class="page-title">ERP Document Management</h1>
+<p class="page-lead">Generate, convert, extract and merge business documents with the Syncfusion Document SDK.</p>
+
+<section id="panel-po" class="panel">
+<h2 class="section-title">Purchase Order Details</h2>
+<div class="e-card">
+    <div class="e-card-header">
+        <div class="e-card-header-caption">
+            <div class="e-card-header-title">@Model.PoNumber</div>
+            <div class="e-card-sub-title">@Model.OrderDate.ToString("MMMM d, yyyy", usd)</div>
+        </div>
+    </div>
+    <div class="e-card-content">
+        <dl class="details">
+            <dt>PO Number</dt><dd>@Model.PoNumber</dd>
+            <dt>Customer</dt><dd>@Model.Customer.Name</dd>
+            <dt>Product</dt><dd>@first.Product</dd>
+            <dt>Quantity</dt><dd>@first.Quantity</dd>
+            <dt>Unit Price</dt><dd>@first.UnitPrice.ToString("C0", usd)</dd>
+            <dt>Total</dt><dd class="total">@Model.Total.ToString("C0", usd)</dd>
+        </dl>
+
+        <div class="grid-wrap">
+            <ejs-grid id="itemsGrid" dataSource="@Model.Items" allowTextWrap="true">
+                <e-grid-columns>
+                    <e-grid-column field="Product" headerText="Product" width="200"></e-grid-column>
+                    <e-grid-column field="Quantity" headerText="Quantity" textAlign="Right" width="110"></e-grid-column>
+                    <e-grid-column field="UnitPrice" headerText="Unit Price" format="C2" textAlign="Right" width="130"></e-grid-column>
+                    <e-grid-column field="LineTotal" headerText="Line Total" format="C2" textAlign="Right" width="130"></e-grid-column>
+                </e-grid-columns>
+            </ejs-grid>
+        </div>
+
+        <div class="actions">
+            <ejs-button id="btnWord" content="Generate Word" iconCss="e-icons e-export-word-1" isPrimary="true"
+                        onclick="download('@Url.Content("~/documents/" + Model.PoNumber + "/word")')"></ejs-button>
+            <ejs-button id="btnPdf" content="Generate PDF" iconCss="e-icons e-export-pdf" isPrimary="true"
+                        onclick="download('@Url.Content("~/documents/" + Model.PoNumber + "/pdf")')"></ejs-button>
+            <ejs-button id="btnExcel" content="Export Excel" iconCss="e-icons e-export-excel" isPrimary="true"
+                        onclick="download('@Url.Content("~/documents/" + Model.PoNumber + "/excel")')"></ejs-button>
+        </div>
+    </div>
+</div>
+
+</section>
+
+<section id="panel-extract" class="panel" hidden>
+<h2 class="section-title">PDF Processing</h2>
+    <div class="e-card">
+        <div class="e-card-header">
+            <div class="e-card-header-caption"><div class="e-card-header-title">Extract PDF Text</div></div>
+        </div>
+        <div class="e-card-content">
+            <p class="hint">Upload one PDF file to read its text.</p>
+            <ejs-uploader id="extractUploader" autoUpload="false" multiple="false" allowedExtensions=".pdf"></ejs-uploader>
+            <div class="actions">
+                <ejs-button id="btnExtract" content="Extract Text" isPrimary="true" onclick="extractText()"></ejs-button>
+            </div>
+            <div class="result" id="extractResult" hidden>
+                <p class="result-meta" id="extractMeta"></p>
+                <label class="e-input-label" for="extractText">Extracted text</label>
+                <textarea id="extractText" class="e-input extract-text" readonly aria-label="Extracted PDF text"></textarea>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="panel-merge" class="panel" hidden>
+<h2 class="section-title">Merge PDFs</h2>
+    <div class="e-card">
+        <div class="e-card-header">
+            <div class="e-card-header-caption"><div class="e-card-header-title">Merge PDFs</div></div>
+        </div>
+        <div class="e-card-content">
+            <p class="hint">Upload two or more DOC, DOCX, PDF, XLSX, JPG or PNG files. They are converted to PDF and merged in the order listed.</p>
+            <ejs-uploader id="mergeUploader" autoUpload="false" multiple="true" showFileList="false"
+                          allowedExtensions=".doc,.docx,.pdf,.xlsx,.jpg,.jpeg,.png" selected="onMergeFilesSelected"></ejs-uploader>
+
+            <div class="grid-wrap">
+                <ejs-grid id="mergeGrid" dataSource="@(new object[0])" allowTextWrap="true" rowSelected="updateMergeButtons" rowDeselected="updateMergeButtons">
+                    <e-grid-columns>
+                        <e-grid-column field="order" headerText="#" width="60" textAlign="Right"></e-grid-column>
+                        <e-grid-column field="name" headerText="File Name" width="280"></e-grid-column>
+                        <e-grid-column field="format" headerText="Format" width="100"></e-grid-column>
+                        <e-grid-column field="size" headerText="Size" width="110" textAlign="Right"></e-grid-column>
+                    </e-grid-columns>
+                </ejs-grid>
+            </div>
+
+            <div class="actions">
+                <ejs-button id="btnMoveUp" content="Move Up" iconCss="e-icons e-chevron-up" onclick="moveMergeFile(-1)"></ejs-button>
+                <ejs-button id="btnMoveDown" content="Move Down" iconCss="e-icons e-chevron-down" onclick="moveMergeFile(1)"></ejs-button>
+                <ejs-button id="btnRemove" content="Remove" iconCss="e-icons e-trash" onclick="removeMergeFile()"></ejs-button>
+                <ejs-button id="btnMerge" content="Merge &amp; Download" iconCss="e-icons e-copy" isPrimary="true" onclick="mergePdfs()"></ejs-button>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}
