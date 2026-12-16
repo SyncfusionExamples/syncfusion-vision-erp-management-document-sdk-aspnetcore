@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Vision ERP Document Management</title>
+    <link id="theme-css" rel="stylesheet" href="https://cdn.syncfusion.com/ej2/35.2.17/material3.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script>
+        // Apply the saved theme before first paint to avoid a light flash in dark mode.
+        (function () {
+            var dark = localStorage.getItem('vision-erp-theme') === 'dark';
+            document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+            document.getElementById('theme-css').href =
+                'https://cdn.syncfusion.com/ej2/35.2.17/' + (dark ? 'material3-dark.css' : 'material3.css');
+        })();
+    </script>
+    <script src="https://cdn.syncfusion.com/ej2/35.2.17/dist/ej2.min.js"></script>
+</head>
+<body data-base="@Url.Content("~/")">
+    <ejs-appbar id="appbar" colorMode="Primary">
+        <e-content-template>
+            <ejs-button id="menuBtn" iconCss="e-icons e-menu" cssClass="e-inherit" content="" onclick="toggleNav()"></ejs-button>
+            <span class="app-title">Vision ERP</span>
+            <span class="app-subtitle">Document Management</span>
+            <div class="e-appbar-spacer"></div>
+            <label class="theme-toggle" for="themeSwitch">
+                <span>Dark mode</span>
+                <ejs-switch id="themeSwitch" change="onThemeChange"></ejs-switch>
+            </label>
+        </e-content-template>
+    </ejs-appbar>
+
+    <div class="shell" id="shell">
+        <ejs-sidebar id="navSidebar" type="Auto" width="250px" target=".shell" mediaQuery="(min-width: 768px)">
+            <e-content-template>
+                <nav aria-label="Main navigation">
+                    <ejs-listview id="navList" dataSource="@(new[] {
+                            new { id = "po", text = "Purchase Order Details", iconCss = "e-icons e-description" },
+                            new { id = "extract", text = "PDF Processing", iconCss = "e-icons e-export-pdf" },
+                            new { id = "merge", text = "Merge PDFs", iconCss = "e-icons e-copy" } })"
+                                  showIcon="true" select="onNavSelect">
+                        <e-listview-fieldsettings id="id" text="text" iconCss="iconCss"></e-listview-fieldsettings>
+                    </ejs-listview>
+                </nav>
+            </e-content-template>
+        </ejs-sidebar>
+        <main class="page">
+            @RenderBody()
+        </main>
+    </div>
+
+    <ejs-toast id="toast" timeOut="5000" showCloseButton="true">
+        <e-toast-position X="Right" Y="Top"></e-toast-position>
+    </ejs-toast>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @* Page scripts must load before ejs-scripts: component initializers reference their event handlers by name. *@
+    @await RenderSectionAsync("Scripts", required: false)
+    <ejs-scripts></ejs-scripts>
+</body>
+</html>
