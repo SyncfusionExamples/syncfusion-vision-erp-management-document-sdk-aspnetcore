@@ -15,4 +15,10 @@
     <PackageReference Include="Syncfusion.XlsIORenderer.Net.Core" Version="35.2.17" />
   </ItemGroup>
 
+  <!-- Native libraries the Syncfusion renderers need on Linux. The versions match the ones Syncfusion references. -->
+  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Linux')) Or $(RuntimeIdentifier.StartsWith('linux'))">
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="4.157.0" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="14.4.0.200" />
+  </ItemGroup>
+
 </Project>

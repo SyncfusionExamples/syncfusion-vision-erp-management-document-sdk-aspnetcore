@@ -61,7 +61,9 @@
         </div>
         <div class="e-card-content">
             <p class="hint">Upload one PDF file to read its text.</p>
-            <ejs-uploader id="extractUploader" autoUpload="false" multiple="false" allowedExtensions=".pdf"></ejs-uploader>
+            <ejs-uploader id="extractUploader" autoUpload="false" multiple="false" showFileList="false"
+                          allowedExtensions=".pdf" selected="onExtractFileSelected"></ejs-uploader>
+            <p class="hint" id="extractFileName" aria-live="polite">No file selected.</p>
             <div class="actions">
                 <ejs-button id="btnExtract" content="Extract Text" isPrimary="true" onclick="extractText()"></ejs-button>
             </div>

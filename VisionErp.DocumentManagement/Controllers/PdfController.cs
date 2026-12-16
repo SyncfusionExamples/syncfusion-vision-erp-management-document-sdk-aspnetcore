@@ -8,6 +8,7 @@ namespace VisionErp.DocumentManagement.Controllers;
 public class PdfController : Controller
 {
     private const int MaxMergeFiles = 20;
+    private const long MaxMergeRequestBytes = MaxMergeFiles * PdfUploadValidator.MaxFileBytes + 1024 * 1024;
 
     private readonly IPdfToolsService _pdf;
     private readonly IDocumentToPdfConverter _converter;
@@ -38,7 +39,10 @@ public class PdfController : Controller
         }
     }
 
+    // Up to 20 files of 20 MB each, so the default 30 MB request limit is too small here.
     [HttpPost("merge")]
+    [RequestSizeLimit(MaxMergeRequestBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = MaxMergeRequestBytes)]
     public async Task<IActionResult> Merge(List<IFormFile> files)
     {
         if (files.Count < 2)
