@@ -2,10 +2,10 @@
 
 ## Description and purpose
 
-Vision ERP Document Management is an ASP.NET Core MVC proof of concept (POC) on .NET 8. It shows how the Syncfusion Document SDK handles the document tasks of an ERP application:
+Vision ERP Document Management is an ASP.NET Core proof of concept (POC) on .NET 8. It shows how the Syncfusion Document SDK handles the document tasks of an ERP application:
 
 - Create a purchase order as a Word file.
-- Convert Word, Excel and image files to PDF.
+- Convert Word, Excel.
 - Export purchase order data to Excel.
 - Read text from a PDF.
 - Merge several documents into one PDF.
@@ -143,15 +143,6 @@ document.getElementById('theme-css').href =
 
 Errors and download results appear in a Syncfusion Toast.
 
-### Upload checks
-
-The server checks every upload before it processes it:
-
-- The extension must be on the allowed list.
-- The first bytes of the file must match its format.
-- Each file must be 20 MB or smaller, and a merge takes at most 20 files.
-- Requests to `/pdf/*` need an antiforgery token.
-
 ## Folder structure
 
 ```
@@ -200,7 +191,7 @@ Document-POC/
    cd src/VisionErp.DocumentManagement
    ```
 
-2. Add your Syncfusion license key (see below).
+2. Add your Syncfusion license key.
 3. Start the app:
 
    ```
@@ -224,25 +215,11 @@ To serve the app under a path such as `/syncfusion-vision-erp-document-managemen
 set PathBase=/syncfusion-vision-erp-document-management-aspnetcore
 ```
 
-How it works:
-
-- The app accepts requests with the prefix and without it, so it works whether the load balancer keeps the prefix or removes it.
-- Every generated link, script, stylesheet and fetch call includes the prefix. The page stores it in `data-base` on the `body` element, and `dashboard.js` reads it.
-- `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Forwarded-Host` are trusted, because the load balancer ends TLS.
-- `GET /healthz` returns `OK`. Use it as the load balancer health check path.
-- With no `PathBase` (local development), the app runs at the root URL.
-
 ### License key
 
 Without a key, Syncfusion adds a trial message to the generated PDFs. `Program.cs` reads the key from user secrets or from an environment variable. Do not put the key in source files.
 
-```
-dotnet user-secrets init
-dotnet user-secrets set "Syncfusion:LicenseKey" "<your key>"
-```
+## Resources
 
-Or, in a Windows command prompt:
-
-```
-set SYNCFUSION_LICENSE_KEY=<your key>
-```
+- [Generate Syncfusion ASP.NET Core License Key](https://ej2.syncfusion.com/aspnetcore/documentation/licensing/how-to-generate)
+- [Register Syncfusion ASP.NET Core License Key](https://ej2.syncfusion.com/aspnetcore/documentation/licensing/how-to-register-in-an-application)
