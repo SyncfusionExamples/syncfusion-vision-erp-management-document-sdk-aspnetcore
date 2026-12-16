@@ -5,14 +5,7 @@
     var usd = CultureInfo.GetCultureInfo("en-US");
     var first = Model.Items.First();
 }
-@inject VisionErp.DocumentManagement.Services.LicenseStatus License
 @Html.AntiForgeryToken()
-
-@if (!License.KeyRegistered)
-{
-    <ejs-message id="licenseNotice" severity="Warning" variant="Filled" showCloseIcon="true"
-                 content="No Syncfusion license key is registered, so the app runs in trial mode. Generated files carry trial messages, and Excel files are converted with an extra 'Evaluation Warning' page. Set SYNCFUSION_LICENSE_KEY to remove them."></ejs-message>
-}
 
 <h1 class="page-title">ERP Document Management</h1>
 <p class="page-lead">Generate, convert, extract and merge business documents with the Syncfusion Document SDK.</p>
