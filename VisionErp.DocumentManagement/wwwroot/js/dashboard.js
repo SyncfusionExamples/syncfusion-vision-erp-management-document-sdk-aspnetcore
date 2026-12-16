@@ -1,7 +1,3 @@
-function uploaderFiles(id) {
-    return document.getElementById(id).ej2_instances[0].getFilesData().map(function (f) { return f.rawFile; });
-}
-
 // The app can be hosted under a base path, so build URLs from the base the server rendered.
 function appUrl(path) {
     return document.body.dataset.base + path;
@@ -38,12 +34,28 @@ async function download(url) {
     }
 }
 
+// The file to extract is kept here so a new choice always replaces the previous one.
+let extractFile = null;
+
+function onExtractFileSelected(args) {
+    const info = args.filesData[0];
+    const label = document.getElementById('extractFileName');
+    if (!info || !/\.pdf$/i.test(info.name)) {
+        showToast('Unsupported file', 'Please choose a PDF file.', 'error');
+    } else if (info.size > MAX_FILE_BYTES) {
+        showToast('File too large', info.name + ' is larger than 20 MB.', 'error');
+    } else {
+        extractFile = info.rawFile;
+        label.textContent = 'Selected: ' + info.name + ' (' + formatSize(info.size) + ')';
+    }
+    setTimeout(function () { document.getElementById('extractUploader').ej2_instances[0].clearAll(); }, 0);
+}
+
 async function extractText() {
-    const files = uploaderFiles('extractUploader');
-    if (files.length === 0) { showToast('No file', 'Please choose a PDF file first.', 'error'); return; }
+    if (!extractFile) { showToast('No file', 'Please choose a PDF file first.', 'error'); return; }
 
     const body = new FormData();
-    body.append('file', files[0]);
+    body.append('file', extractFile);
     try {
         const response = await fetch(appUrl('pdf/extract'), { method: 'POST', headers: antiforgeryHeaders(), body: body });
         if (!response.ok) throw new Error(await errorMessage(response));
@@ -52,6 +64,9 @@ async function extractText() {
         document.getElementById('extractMeta').textContent = result.fileName + ' - ' + result.pageCount + ' page(s)';
         document.getElementById('extractText').value = text;
         document.getElementById('extractResult').hidden = false;
+        if (result.pages.every(function (p) { return !p.text; })) {
+            showToast('No text found', 'This PDF has no selectable text. It may be a scanned image.', 'error');
+        }
     } catch (e) {
         showToast('Extraction failed', e.message, 'error');
     }

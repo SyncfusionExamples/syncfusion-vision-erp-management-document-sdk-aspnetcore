@@ -14,16 +14,24 @@ public static class PdfUploadValidator
         if (!string.Equals(Path.GetExtension(file.FileName), ".pdf", StringComparison.OrdinalIgnoreCase))
             return $"'{Path.GetFileName(file.FileName)}' is not a PDF file.";
 
-        Span<byte> header = stackalloc byte[5];
         using var stream = file.OpenReadStream();
-        if (stream.Read(header) < 5 || !header.SequenceEqual("%PDF-"u8))
+        if (!HasPdfHeader(stream))
             return $"'{Path.GetFileName(file.FileName)}' is not a valid PDF.";
         return null;
     }
 
+    // The PDF specification allows other bytes before "%PDF-" as long as it is within the first 1024 bytes.
+    private static bool HasPdfHeader(Stream stream)
+    {
+        var buffer = new byte[1024];
+        int read = 0, n;
+        while (read < buffer.Length && (n = stream.Read(buffer, read, buffer.Length - read)) > 0)
+            read += n;
+        return buffer.AsSpan(0, read).IndexOf("%PDF-"u8) >= 0;
+    }
+
     private static readonly Dictionary<string, byte[][]> MergeSignatures = new()
     {
-        [".pdf"] = new[] { "%PDF-"u8.ToArray() },
         [".docx"] = new[] { new byte[] { 0x50, 0x4B, 0x03, 0x04 } },
         [".xlsx"] = new[] { new byte[] { 0x50, 0x4B, 0x03, 0x04 } },
         [".doc"] = new[] { new byte[] { 0xD0, 0xCF, 0x11, 0xE0 } },
@@ -45,13 +53,23 @@ public static class PdfUploadValidator
             return $"'{name}' is larger than {MaxFileBytes / 1024 / 1024} MB.";
 
         extension = Path.GetExtension(name).ToLowerInvariant();
-        if (!MergeSignatures.TryGetValue(extension, out var signatures))
-            return $"'{name}' is not supported. Use {MergeFormats} files.";
-
-        var header = new byte[8];
         using var stream = file.OpenReadStream();
-        var read = stream.Read(header, 0, header.Length);
-        if (!signatures.Any(s => read >= s.Length && header.AsSpan(0, s.Length).SequenceEqual(s)))
+        bool valid;
+        if (extension == ".pdf")
+        {
+            valid = HasPdfHeader(stream);
+        }
+        else if (MergeSignatures.TryGetValue(extension, out var signatures))
+        {
+            var header = new byte[8];
+            var read = stream.Read(header, 0, header.Length);
+            valid = signatures.Any(s => read >= s.Length && header.AsSpan(0, s.Length).SequenceEqual(s));
+        }
+        else
+        {
+            return $"'{name}' is not supported. Use {MergeFormats} files.";
+        }
+        if (!valid)
             return $"'{name}' does not look like a valid {extension.TrimStart('.').ToUpperInvariant()} file.";
         return null;
     }

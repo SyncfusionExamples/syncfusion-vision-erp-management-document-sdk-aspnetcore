@@ -49,7 +49,8 @@ public class DocumentToPdfConverter : IDocumentToPdfConverter
         using var engine = new ExcelEngine();
         IWorkbook workbook = engine.Excel.Workbooks.Open(content);
         var renderer = new XlsIORenderer();
-        using var pdf = renderer.ConvertToPDF(workbook);
+        var settings = new XlsIORendererSettings { IsConvertBlankPage = false };
+        using var pdf = renderer.ConvertToPDF(workbook, settings);
         workbook.Close();
         return Save(pdf);
     }

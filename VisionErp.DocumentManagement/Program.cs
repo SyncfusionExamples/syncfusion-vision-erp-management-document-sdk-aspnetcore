@@ -10,6 +10,7 @@ var licenseKey = builder.Configuration["Syncfusion:LicenseKey"]
 if (!string.IsNullOrWhiteSpace(licenseKey))
     SyncfusionLicenseProvider.RegisterLicense(licenseKey);
 
+builder.Services.AddSingleton(new LicenseStatus(!string.IsNullOrWhiteSpace(licenseKey)));
 builder.Services.AddControllersWithViews();
 builder.Services.AddAntiforgery(o => o.HeaderName = "RequestVerificationToken");
 builder.Services.AddSingleton<IPurchaseOrderRepository, PurchaseOrderRepository>();
